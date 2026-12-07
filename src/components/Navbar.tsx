@@ -3,7 +3,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/links';
 import { useSite } from '../context/SiteContext';
 
-interface Props { onOpenContact?: () => void; onOpenChat?: () => void }
+interface Props { onOpenContact?: () => void }
 
 export const Navbar: React.FC<Props> = () => {
   const { settings } = useSite();

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Mail, MessageCircle, Phone, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Mail, Phone, X } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { socialLinks } from '../data/links';
 import { waLink } from '../lib/format';
@@ -31,10 +31,6 @@ const ContactForm: React.FC<{ initialService?: string }> = ({ initialService }) 
         name: f.name.trim().slice(0, 80), email: f.email.trim().slice(0, 100), phone: f.phone.trim().slice(0, 30) || 'Not provided',
         service: f.service, budget: '', message: `Business: ${f.business.trim() || '-'}\n\n${f.message.trim()}`.slice(0, 2000),
       })]);
-      try {
-        localStorage.setItem('emg_visitor', JSON.stringify({ name: f.name.trim().split(/\s+/)[0].slice(0, 40), service: f.service.slice(0, 60) }));
-        window.dispatchEvent(new Event('emg-visitor-updated'));
-      } catch { /* ignore storage restrictions */ }
       setStatus('sent'); toast('success', 'Message sent. We will get back to you soon.');
     } catch (x) { setErrMsg((x as Error).message); setStatus('error'); }
   };
@@ -45,7 +41,7 @@ const ContactForm: React.FC<{ initialService?: string }> = ({ initialService }) 
         <CheckCircle2 className="mx-auto mb-4 text-emerald" size={44} />
         <h3 className="font-display text-2xl font-semibold">Message sent</h3>
         <p className="mt-2 text-muted">Thanks {f.name.split(' ')[0]}, we will reply to {f.email}. For a faster answer, message us on WhatsApp.</p>
-        <a href={waLink(settings.whatsapp || settings.phone, summary)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald px-6 py-3 font-bold text-black"><MessageCircle size={18} /> Continue on WhatsApp</a>
+        <a href={waLink(settings.whatsapp || settings.phone, summary)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald px-6 py-3 font-bold text-black"><img src="/assets/aistudio/image_0135b7b0.png" alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded object-cover" /> Continue on WhatsApp</a>
       </div>
     );
   }
@@ -103,7 +99,7 @@ export const ContactSection: React.FC<Props> = ({ initialService, isOpenModal, o
           <h2 className="font-display text-4xl font-bold uppercase leading-[0.98] tracking-tight sm:text-5xl lg:text-6xl">{settings.ctaTitle || "Let's build something great together."}</h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">{settings.ctaSubtitle}</p>
           <div className="mt-10 grid max-w-md gap-3">
-            <a href={waLink(settings.whatsapp || settings.phone)} target="_blank" rel="noopener noreferrer" className={btn}><span className="flex items-center gap-3"><MessageCircle size={20} className="text-emerald" /> WhatsApp us</span><span className="font-mono text-sm text-muted">{settings.whatsapp || settings.phone}</span></a>
+            <a href={waLink(settings.whatsapp || settings.phone)} target="_blank" rel="noopener noreferrer" className={btn}><span className="flex items-center gap-3"><img src="/assets/aistudio/image_0135b7b0.png" alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded object-cover" /> WhatsApp us</span><span className="font-mono text-sm text-muted">{settings.whatsapp || settings.phone}</span></a>
             <a href={`mailto:${settings.email}?subject=${encodeURIComponent('New project enquiry')}`} className={btn}><span className="flex items-center gap-3"><Mail size={20} className="text-brand" /> Email us</span><span className="truncate font-mono text-sm text-muted">{settings.email}</span></a>
             <a href={`tel:${settings.phone}`} className={btn}><span className="flex items-center gap-3"><Phone size={20} className="text-amber" /> Call us</span><span className="font-mono text-sm text-muted">{settings.phone}</span></a>
           </div>

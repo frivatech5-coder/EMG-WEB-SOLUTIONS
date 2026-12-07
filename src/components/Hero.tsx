@@ -1,10 +1,10 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { waLink } from '../lib/format';
 
-interface Props { onOpenContact?: () => void; onOpenChat?: () => void }
+interface Props { onOpenContact?: () => void }
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export const Hero: React.FC<Props> = () => {
@@ -33,8 +33,8 @@ export const Hero: React.FC<Props> = () => {
             <a href="#contact" className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 py-3.5 text-base font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_40px_-8px_#147FF5]">
               {settings.heroPrimaryCta.toUpperCase()} <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </a>
-            <a href={waLink(settings.whatsapp || settings.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-emerald/50 px-7 py-3.5 text-base font-bold text-emerald transition-colors hover:bg-emerald hover:text-black">
-              <MessageCircle size={18} /> {settings.heroWhatsappCta.toUpperCase()}
+            <a href={waLink(settings.whatsapp || settings.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-emerald/50 px-7 py-3.5 text-base font-bold text-emerald transition-colors hover:bg-emerald hover:text-black">
+              <img src="/assets/aistudio/image_0135b7b0.png" alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded object-cover" /> {settings.heroWhatsappCta.toUpperCase()}
             </a>
             <a href="#work" className="inline-flex min-h-12 items-center rounded-full border border-white/20 px-7 py-3.5 text-base font-bold transition-colors hover:border-white hover:bg-white hover:text-black">{settings.heroSecondaryCta.toUpperCase()}</a>
           </motion.div>

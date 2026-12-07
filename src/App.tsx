@@ -8,7 +8,6 @@ import { ServicesSection } from './components/ServicesSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { WhyChoose } from './components/WhyChoose';
 import { ProcessSection } from './components/ProcessSection';
-import { CostCalculator } from './components/CostCalculator';
 import { Testimonials } from './components/Testimonials';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -19,7 +18,6 @@ import { PrivacyPage, TermsPage, ProjectsPage, NotFoundPage } from './pages/Page
 import { usePath } from './lib/router';
 import { socialLinks } from './data/links';
 
-const AiChatbot = lazy(() => import('./components/AiChatbot').then((m) => ({ default: m.AiChatbot })));
 const AdminPanel = lazy(() => import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 
 function useSeo(path: string) {
@@ -56,7 +54,6 @@ function MainApp() {
   useSeo(path);
   const [contactOpen, setContactOpen] = useState(false);
   const [contactService, setContactService] = useState<string | undefined>();
-  const [chatOpen, setChatOpen] = useState(false);
 
   const openContact = (service?: string) => {
     setContactService(service);
@@ -81,7 +78,6 @@ function MainApp() {
           <PortfolioSection />
           <WhyChoose />
           <ProcessSection />
-          <CostCalculator onBookScope={openContact} />
           <Testimonials />
           <ContactSection />
         </main>
@@ -105,7 +101,6 @@ function MainApp() {
       <Footer />
       <WhatsAppFab />
       <Suspense fallback={null}>
-        <AiChatbot isOpen={chatOpen} onClose={() => setChatOpen(false)} onOpen={() => setChatOpen(true)} />
         {isAdminOpen && <AdminPanel />}
       </Suspense>
       {contactOpen && (

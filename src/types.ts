@@ -54,13 +54,6 @@ export interface GoogleReview {
   responseFromOwner?: { text: string; date: string };
 }
 
-export interface EstimatorOption { id: string; label: string; priceKsh: number | null; note?: string }
-export interface EstimatorConfig {
-  types: EstimatorOption[];
-  pages: EstimatorOption[];
-  addons: EstimatorOption[];
-}
-
 export interface SiteSettings {
   companyName: string;
   tagline: string;
@@ -69,8 +62,6 @@ export interface SiteSettings {
   whatsapp: string;
   email: string;
   address: string;
-  aiLogo?: string;
-  aiName?: string;
   heroTitle: string;
   heroSubtitle: string;
   heroBadgeText: string;
@@ -86,7 +77,6 @@ export interface SiteSettings {
   whyTitle: string;
   processTitle: string;
   testimonialsTitle: string;
-  estimatorTitle: string;
   stats: { label: string; value: string; detail: string }[];
   ctaTitle: string;
   ctaSubtitle: string;
@@ -101,12 +91,4 @@ export interface SiteSettings {
   seoDescription: string;
   /** Names of collections an administrator has already managed (stops default content re-appearing). */
   initializedCollections?: string[];
-  estimator?: EstimatorConfig;
-}
-
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: string;
 }

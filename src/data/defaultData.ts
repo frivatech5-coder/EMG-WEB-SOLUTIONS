@@ -1,4 +1,4 @@
-import { EstimatorConfig, Project, Service, GoogleReview, SiteSettings } from '../types';
+import { Project, Service, GoogleReview, SiteSettings } from '../types';
 
 /** Fallback content shown ONLY when Firestore has nothing yet. It is never written to Firestore automatically. */
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -9,8 +9,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsapp: '0142201120',
   email: 'contact@emgwebsolutions.com',
   address: 'Available worldwide',
-  aiLogo: '/assets/aistudio/EMG_AI_Neon_Tech_Logo_34e96ab4.png',
-  aiName: 'Evans',
   heroTitle: 'We build digital experiences that move businesses forward.',
   heroSubtitle: 'Professional websites and digital solutions that help businesses establish a strong online presence.',
   heroBadgeText: 'Available for new projects',
@@ -26,7 +24,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whyTitle: 'Why choose EMG WEB SOLUTIONS?',
   processTitle: 'Our work process',
   testimonialsTitle: 'Client feedback',
-  estimatorTitle: 'Plan your project',
   stats: [],
   ctaTitle: "Let's build something great together.",
   ctaSubtitle: "Have a business that deserves a better online presence? Let's discuss your next digital project.",
@@ -51,27 +48,6 @@ export const DEFAULT_SERVICES: Service[] = [
   svc('seo-optimization', 'SEO Optimization', 'Search', 'Make your website easier for Google and your customers to find.', 'On-page SEO, performance tuning and structured data so your site is built to be found.', ['Meta and content optimization', 'Core Web Vitals tuning', 'Structured data (JSON-LD)', 'Search Console set-up'], 'Depends on scope', 5),
   svc('social-media-management', 'Social Media Management', 'Share2', 'Consistent, on-brand social presence that supports your website and your sales.', 'Strategic planning, content and posting so your social channels work together with your website.', ['Content planning', 'Branded post design', 'Scheduled publishing', 'Channel growth strategy'], 'Ongoing', 6),
 ];
-
-export const DEFAULT_ESTIMATOR: EstimatorConfig = {
-  types: [
-    { id: 'landing', label: 'Landing page', priceKsh: null, note: 'Single-purpose page' },
-    { id: 'business', label: 'Business website', priceKsh: null, note: 'Multi-page branded website' },
-    { id: 'ecommerce', label: 'E-commerce store', priceKsh: null, note: 'Online shop with payments' },
-    { id: 'custom', label: 'Custom web app', priceKsh: null, note: 'Database and custom logic' },
-  ],
-  pages: [
-    { id: 'p1', label: '1 - 3 pages', priceKsh: 0 },
-    { id: 'p2', label: '4 - 7 pages', priceKsh: null },
-    { id: 'p3', label: '8 - 14 pages', priceKsh: null },
-    { id: 'p4', label: '15+ pages', priceKsh: null },
-  ],
-  addons: [
-    { id: 'seo', label: 'SEO set-up', priceKsh: null },
-    { id: 'payments', label: 'M-Pesa / card payments', priceKsh: null },
-    { id: 'cms', label: 'Admin panel to edit content', priceKsh: null },
-    { id: 'hosting', label: 'Hosting and SSL (1 year)', priceKsh: null },
-  ],
-};
 
 const placeholder = (n: number): Project => ({
   id: `placeholder-${n}`, title: 'Your project name', category: 'Industry or business category', client: '', image: '',

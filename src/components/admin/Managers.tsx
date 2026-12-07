@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Check, EyeOff, Mail, MessageCircle, Pencil, Plus, Trash2, ExternalLink, Star } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
-import { EstimatorConfig, EstimatorOption, GoogleReview, Project, Service } from '../../types';
-import { formatKsh, isHttpUrl, priceLabel, priceNeedsReview, waLink } from '../../lib/format';
+import { GoogleReview, Project, Service } from '../../types';
+import { isHttpUrl, priceLabel, priceNeedsReview, waLink } from '../../lib/format';
 import { ConfirmDialog, Field, ImageField, Spinner, Toggle, btn, btnDanger, btnGhost, btnPrimary, input, useAction } from './ui';
 import { toast } from '../../lib/toast';
 
@@ -184,92 +184,6 @@ export const InquiriesManager: React.FC = () => {
             <p className="mt-3 whitespace-pre-line text-sm">{q.message}</p>
           </Card>))}</div>)}
       {del && <ConfirmDialog message="Delete this enquiry permanently?" onCancel={() => setDel(null)} onConfirm={async () => { const d = del; setDel(null); await run(() => deleteInquiry(d), 'Enquiry deleted.'); }} />}
-    </div>
-  );
-};
-
-/* ───────────── Estimator ───────────── */
-export const EstimatorManager: React.FC = () => {
-  const { estimator, updateSettings } = useSite();
-  const [d, setD] = useState<EstimatorConfig>(() => JSON.parse(JSON.stringify(estimator)));
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const dRef = React.useRef(d);
-  dRef.current = d;
-  const dirtyRef = React.useRef(false);
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const groups: { key: keyof EstimatorConfig; title: string }[] = [{ key: 'types', title: 'Project types' }, { key: 'pages', title: 'Sizes' }, { key: 'addons', title: 'Extras' }];
-
-  React.useEffect(() => {
-    if (!dirtyRef.current) {
-      setD(JSON.parse(JSON.stringify(estimator)));
-    }
-  }, [estimator]);
-
-  const persist = React.useCallback(async (next: EstimatorConfig, silent = false) => {
-    if (groups.some((g) => next[g.key].some((o) => !o.label.trim())) || !next.types.length || !next.pages.length) {
-      if (!silent) toast('error', 'Every option needs a label, and at least one type and size are required.');
-      return;
-    }
-    setSaveStatus('saving');
-    try {
-      await updateSettings({ estimator: next });
-      dirtyRef.current = false;
-      setSaveStatus('saved');
-      if (!silent) toast('success', 'Estimator saved to Firebase.');
-    } catch (e) {
-      setSaveStatus('error');
-      toast('error', `Not saved: ${(e as Error).message}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [updateSettings]);
-
-  React.useEffect(() => () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-  }, []);
-
-  const scheduleSave = (next: EstimatorConfig, immediate = false) => {
-    dirtyRef.current = true;
-    dRef.current = next;
-    setD(next);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (immediate) {
-      void persist(next, true);
-      return;
-    }
-    setSaveStatus('idle');
-    timerRef.current = setTimeout(() => {
-      void persist(dRef.current, true);
-    }, 600);
-  };
-
-  const edit = (g: keyof EstimatorConfig, i: number, patch: Partial<EstimatorOption>) => {
-    const next = { ...dRef.current, [g]: dRef.current[g].map((o, k) => (k === i ? { ...o, ...patch } : o)) };
-    scheduleSave(next);
-  };
-
-  return (
-    <div>
-      <Header
-        title="Estimator prices (KSh)"
-        note="Leave a price empty to show “Quote” for that option. Changes auto-save to Firebase and update the calculator immediately."
-      />
-      <div className="space-y-6">{groups.map((g) => (
-        <Card key={g.key}><h3 className="mb-4 font-display text-lg font-semibold">{g.title}</h3><div className="space-y-3">
-          {d[g.key].map((o, i) => (
-            <div key={o.id} className="grid gap-2 sm:grid-cols-[1.5fr_1fr_auto]">
-              <input className={input} value={o.label} onChange={(e) => edit(g.key, i, { label: e.target.value })} onBlur={() => void persist(dRef.current, true)} aria-label="Label" maxLength={80} />
-              <input className={input} inputMode="numeric" placeholder="Price KSh (empty = quote)" value={o.priceKsh === null ? '' : String(o.priceKsh)} onChange={(e) => { const v = e.target.value.replace(/\D/g, ''); edit(g.key, i, { priceKsh: v === '' ? null : Number(v) }); }} onBlur={() => void persist(dRef.current, true)} aria-label="Price in KSh" />
-              <button className={btnDanger} onClick={() => { const next = { ...dRef.current, [g.key]: dRef.current[g.key].filter((_, k) => k !== i) }; scheduleSave(next, true); }} aria-label="Remove option"><Trash2 size={15} /></button>
-            </div>))}
-          <button className={btnGhost} onClick={() => { const next = { ...dRef.current, [g.key]: [...dRef.current[g.key], { id: `o-${Date.now().toString(36)}`, label: 'New option', priceKsh: null }] }; scheduleSave(next, true); }}><Plus size={15} />Add option</button>
-        </div>{g.key === 'types' && d.types.some((o) => typeof o.priceKsh === 'number') && <p className="mt-3 text-xs text-muted">Example: {formatKsh(d.types.find((o) => typeof o.priceKsh === 'number')!.priceKsh as number)}</p>}</Card>))}
-      </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs text-muted">
-          {saveStatus === 'saving' ? 'Saving to Firebase…' : saveStatus === 'saved' ? '✓ Saved to Firebase & live' : saveStatus === 'error' ? 'Failed to save — check your entries' : 'Auto-saves on change'}
-        </span>
-        <button className={btnPrimary} disabled={saveStatus === 'saving'} onClick={() => void persist(dRef.current, false)}>{saveStatus === 'saving' ? 'Saving…' : 'Save to Firebase'}</button>
-      </div>
     </div>
   );
 };

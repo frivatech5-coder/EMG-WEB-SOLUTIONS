@@ -4,18 +4,17 @@ import {
 } from 'firebase/firestore';
 import { signInWithPopup, signOut, onAuthStateChanged, GoogleAuthProvider, User } from 'firebase/auth';
 import { db, auth, ADMIN_EMAILS, explainError } from '../firebase';
-import { Project, Service, GoogleReview, SiteSettings, ReviewStatus, EstimatorConfig } from '../types';
-import { DEFAULT_SITE_SETTINGS, DEFAULT_SERVICES, DEFAULT_PORTFOLIO, DEFAULT_ESTIMATOR, isDemoContent, isLegacyHeroCopy } from '../data/defaultData';
+import { Project, Service, GoogleReview, SiteSettings, ReviewStatus } from '../types';
+import { DEFAULT_SITE_SETTINGS, DEFAULT_SERVICES, DEFAULT_PORTFOLIO, isDemoContent, isLegacyHeroCopy } from '../data/defaultData';
 import { clean } from '../lib/format';
 
 export interface Inquiry { id: string; name: string; phone: string; email: string; service: string; budget: string; message: string; createdAt: string }
-export type AdminTab = 'dashboard' | 'content' | 'services' | 'portfolio' | 'reviews' | 'inquiries' | 'estimator' | 'settings' | 'backup';
+export type AdminTab = 'dashboard' | 'content' | 'services' | 'portfolio' | 'reviews' | 'inquiries' | 'settings' | 'backup';
 export interface ReviewInput { authorName: string; rating: number; serviceReviewed: string; reviewText: string }
 export interface InquiryInput { name: string; phone: string; email: string; service: string; budget: string; message: string }
 
 interface SiteContextType {
   settings: SiteSettings;
-  estimator: EstimatorConfig;
   services: Service[];
   portfolio: Project[];
   reviews: GoogleReview[];
@@ -207,12 +206,9 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (['heroTitle', 'heroSubtitle'] as const).forEach((k) => { if (!merged[k] || isLegacyHeroCopy(merged[k])) merged[k] = DEFAULT_SITE_SETTINGS[k]; });
     if (merged.heroBadgeText === undefined || isLegacyHeroCopy(merged.heroBadgeText)) merged.heroBadgeText = DEFAULT_SITE_SETTINGS.heroBadgeText;
     if (!merged.whatsapp) merged.whatsapp = merged.phone;
-    if (!merged.aiLogo) merged.aiLogo = DEFAULT_SITE_SETTINGS.aiLogo;
-    if (!merged.aiName) merged.aiName = DEFAULT_SITE_SETTINGS.aiName;
     return merged;
   }, [rawSettings]);
   const initialized = settings.initializedCollections || [];
-  const estimator = settings.estimator || DEFAULT_ESTIMATOR;
 
   const services = useMemo<Service[]>(() => {
     if (rawServices && rawServices.length) return [...rawServices].sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name));
@@ -428,7 +424,6 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!(await getDoc(ref)).exists()) { await setDoc(ref, strip({ ...s, updatedAt: new Date().toISOString() })); n++; }
     }
     await markInit('services');
-    if (!settingsSnap.data()?.estimator) await setDoc(doc(db, 'settings', 'global'), { estimator: strip(DEFAULT_ESTIMATOR) }, { merge: true });
     return n;
   }, OperationType.WRITE, 'settings/global', 90000);
 
@@ -447,7 +442,7 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logoutUser = useCallback(async () => { await signOut(auth); }, []);
 
   const value: SiteContextType = {
-    settings, estimator, services, portfolio, reviews, inquiries, isLoading, isFirebaseConnected,
+    settings, services, portfolio, reviews, inquiries, isLoading, isFirebaseConnected,
     updateSettings, saveService, deleteService, saveProject, deleteProject,
     submitReview, addManualReview, updateReview, deleteReview, submitInquiry, deleteInquiry,
     seedStarterContent, exportBackup, importBackup,

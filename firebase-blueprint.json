@@ -35,16 +35,6 @@
           "description": "Physical and remote service address",
           "maxLength": 200
         },
-        "aiLogo": {
-          "type": "string",
-          "description": "Image path or URL for the AI virtual assistant logo/avatar",
-          "maxLength": 1000
-        },
-        "aiName": {
-          "type": "string",
-          "description": "Name of the AI virtual assistant",
-          "maxLength": 60
-        },
         "heroTitle": {
           "type": "string",
           "description": "Hero section primary headline",
