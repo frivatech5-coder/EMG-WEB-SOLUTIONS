@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { SiteProvider, useSite } from './context/SiteContext';
 import { Navbar } from './components/Navbar';
@@ -17,6 +17,8 @@ import { Toaster } from './components/Toaster';
 import { PrivacyPage, TermsPage, ProjectsPage, NotFoundPage } from './pages/Pages';
 import { usePath } from './lib/router';
 import { socialLinks } from './data/links';
+import { DEFAULT_GA_ID } from './firebase';
+import { initAnalytics, normalizeMeasurementId, trackEvent, trackPageView } from './lib/analytics';
 
 const AdminPanel = lazy(() => import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 
@@ -49,13 +51,29 @@ function useSeo(path: string) {
 }
 
 function MainApp() {
-  const { isAdminOpen } = useSite();
+  const { isAdminOpen, settings } = useSite();
   const path = usePath();
   useSeo(path);
   const [contactOpen, setContactOpen] = useState(false);
   const [contactService, setContactService] = useState<string | undefined>();
+  const lastTrackedRef = useRef<{ path: string; gaId: string } | null>(null);
+
+  const gaId = normalizeMeasurementId(settings.googleAnalyticsId) || normalizeMeasurementId(DEFAULT_GA_ID);
+
+  useEffect(() => {
+    const activeId = initAnalytics(gaId);
+    if (!activeId) return;
+    if (lastTrackedRef.current?.path === path && lastTrackedRef.current?.gaId === activeId) return;
+    lastTrackedRef.current = { path, gaId: activeId };
+    trackPageView(path, document.title);
+  }, [path, gaId]);
 
   const openContact = (service?: string) => {
+    if (service) {
+      trackEvent('service_select', { service_name: service });
+    } else {
+      trackEvent('cta_click', { location: path === '/projects' ? 'projects_page' : 'site' });
+    }
     setContactService(service);
     setContactOpen(true);
   };

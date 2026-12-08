@@ -9,6 +9,7 @@ import fileConfig from '../firebase-applet-config.json';
  * Any VITE_FIREBASE_* variable overrides the matching value in firebase-applet-config.json.
  */
 const env = import.meta.env as Record<string, string | undefined>;
+const measurementId = (env.VITE_GA_MEASUREMENT_ID || env.VITE_FIREBASE_MEASUREMENT_ID || fileConfig.measurementId || '').trim();
 const firebaseConfig = {
   ...fileConfig,
   apiKey: env.VITE_FIREBASE_API_KEY || fileConfig.apiKey,
@@ -18,6 +19,7 @@ const firebaseConfig = {
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || fileConfig.storageBucket,
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || fileConfig.messagingSenderId,
   firestoreDatabaseId: env.VITE_FIREBASE_DATABASE_ID || fileConfig.firestoreDatabaseId,
+  ...(measurementId ? { measurementId } : {}),
 };
 
 const app = initializeApp(firebaseConfig);
@@ -25,6 +27,7 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || '(defa
 export const auth = getAuth(app);
 export const hasStorage = Boolean(firebaseConfig.storageBucket);
 export const storage = hasStorage ? getStorage(app) : null;
+export const DEFAULT_GA_ID = measurementId || 'GTM-KBF4MKTB';
 
 /** Comma-separated admin emails (UI hint only; Firestore rules are the real gate). */
 export const ADMIN_EMAILS = (env.VITE_ADMIN_EMAILS || 'frivatech5@gmail.com').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);

@@ -7,6 +7,7 @@ import { priceNeedsReview } from '../../lib/format';
 import { Field, Spinner, Toggle, btnDanger, btnGhost, btnPrimary, ConfirmDialog, input, useAction } from './ui';
 import { ServicesManager, PortfolioManager, ReviewsManager, InquiriesManager } from './Managers';
 import { toast } from '../../lib/toast';
+import { isValidMeasurementId, normalizeMeasurementId } from '../../lib/analytics';
 
 type Spec = { key: keyof SiteSettings; label: string; kind?: 'text' | 'area' | 'toggle' | 'url'; hint?: string };
 const GROUPS: Record<'content' | 'settings', { title: string; fields: Spec[] }[]> = {
@@ -22,6 +23,7 @@ const GROUPS: Record<'content' | 'settings', { title: string; fields: Spec[] }[]
     { title: 'Contact details', fields: [{ key: 'phone', label: 'Phone number' }, { key: 'whatsapp', label: 'WhatsApp number', hint: 'Local (0712…) or international (+254712…) format.' }, { key: 'email', label: 'Email address' }] },
     { title: 'Social links', fields: [{ key: 'instagram', label: 'Instagram URL', kind: 'url' }, { key: 'facebook', label: 'Facebook URL', kind: 'url' }, { key: 'linkedin', label: 'LinkedIn URL', kind: 'url' }, { key: 'x', label: 'X (Twitter) URL', kind: 'url' }, { key: 'tiktok', label: 'TikTok URL', kind: 'url' }] },
     { title: 'SEO', fields: [{ key: 'seoTitle', label: 'Page title', hint: 'Aim for under 60 characters.' }, { key: 'seoDescription', label: 'Meta description', kind: 'area', hint: 'Aim for 150-160 characters.' }] },
+    { title: 'Google Analytics', fields: [{ key: 'googleAnalyticsId', label: 'Google Analytics / Tag ID', hint: 'Optional override (e.g. G-XXXXXXXXXX or GTM-XXXXXXXX). Currently defaults to GTM-KBF4MKTB.' }] },
   ],
 };
 
@@ -52,6 +54,15 @@ const SettingsForm: React.FC<{ which: 'content' | 'settings' }> = ({ which }) =>
       toast('error', 'Email address looks invalid.');
       setSaveStatus('error');
       return;
+    }
+    if ('googleAnalyticsId' in patch) {
+      const normalized = normalizeMeasurementId(String(patch.googleAnalyticsId ?? ''));
+      if (normalized && !isValidMeasurementId(normalized)) {
+        toast('error', 'Tag ID must look like G-XXXXXXXXXX or GTM-XXXXXXXX.');
+        setSaveStatus('error');
+        return;
+      }
+      patch.googleAnalyticsId = normalized;
     }
 
     setSaveStatus('saving');

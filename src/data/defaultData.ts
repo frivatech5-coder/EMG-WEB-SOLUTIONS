@@ -32,6 +32,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   instagram: '', facebook: '', linkedin: '', x: '', tiktok: '',
   seoTitle: 'EMG WEB SOLUTIONS | Website Design, Development & Digital Growth',
   seoDescription: 'EMG WEB SOLUTIONS builds modern, fast, SEO-ready websites, e-commerce stores and landing pages, and manages social media for ambitious businesses.',
+  googleAnalyticsId: '',
 };
 
 const svc = (

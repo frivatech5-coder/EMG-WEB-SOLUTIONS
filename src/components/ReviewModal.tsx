@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Star, X } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { toast } from '../lib/toast';
+import { trackEvent } from '../lib/analytics';
 
 const field = 'w-full rounded-xl border border-white/15 bg-black px-4 py-3.5 text-white placeholder:text-zinc-500 focus:border-brand focus:outline-none';
 const lab = 'mb-2 block font-mono text-xs uppercase tracking-wider text-muted';
@@ -31,7 +32,7 @@ export const ReviewModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (!service) return setErr('Please select the service you received.');
     if (text.trim().length < 15) return setErr('Please write at least a sentence or two of feedback.');
     setBusy(true);
-    try { await submitReview({ authorName: name, rating, serviceReviewed: service, reviewText: text }); setDone(true); toast('success', 'Thank you! Your review was submitted for approval.'); }
+    try { await submitReview({ authorName: name, rating, serviceReviewed: service, reviewText: text }); trackEvent('review_submit', { service, rating }); setDone(true); toast('success', 'Thank you! Your review was submitted for approval.'); }
     catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
 

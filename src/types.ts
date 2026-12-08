@@ -89,6 +89,7 @@ export interface SiteSettings {
   tiktok: string;
   seoTitle: string;
   seoDescription: string;
+  googleAnalyticsId?: string;
   /** Names of collections an administrator has already managed (stops default content re-appearing). */
   initializedCollections?: string[];
 }

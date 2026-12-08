@@ -69,6 +69,11 @@
           "type": "boolean",
           "description": "Flag to toggle announcement visibility"
         },
+        "googleAnalyticsId": {
+          "type": "string",
+          "description": "Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)",
+          "maxLength": 40
+        },
         "updatedAt": {
           "type": "string",
           "description": "Last update timestamp"

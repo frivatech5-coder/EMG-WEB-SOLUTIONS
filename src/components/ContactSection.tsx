@@ -4,6 +4,7 @@ import { useSite } from '../context/SiteContext';
 import { socialLinks } from '../data/links';
 import { waLink } from '../lib/format';
 import { toast } from '../lib/toast';
+import { trackEvent } from '../lib/analytics';
 import { Reveal } from './Reveal';
 
 interface Props { initialService?: string; isOpenModal?: boolean; onCloseModal?: () => void }
@@ -31,7 +32,9 @@ const ContactForm: React.FC<{ initialService?: string }> = ({ initialService }) 
         name: f.name.trim().slice(0, 80), email: f.email.trim().slice(0, 100), phone: f.phone.trim().slice(0, 30) || 'Not provided',
         service: f.service, budget: '', message: `Business: ${f.business.trim() || '-'}\n\n${f.message.trim()}`.slice(0, 2000),
       })]);
-      setStatus('sent'); toast('success', 'Message sent. We will get back to you soon.');
+      setStatus('sent');
+      trackEvent('contact_submit', { service: f.service });
+      toast('success', 'Message sent. We will get back to you soon.');
     } catch (x) { setErrMsg((x as Error).message); setStatus('error'); }
   };
 
@@ -41,7 +44,7 @@ const ContactForm: React.FC<{ initialService?: string }> = ({ initialService }) 
         <CheckCircle2 className="mx-auto mb-4 text-emerald" size={44} />
         <h3 className="font-display text-2xl font-semibold">Message sent</h3>
         <p className="mt-2 text-muted">Thanks {f.name.split(' ')[0]}, we will reply to {f.email}. For a faster answer, message us on WhatsApp.</p>
-        <a href={waLink(settings.whatsapp || settings.phone, summary)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald px-6 py-3 font-bold text-black"><img src="/assets/aistudio/image_0135b7b0.png" alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded object-cover" /> Continue on WhatsApp</a>
+        <a href={waLink(settings.whatsapp || settings.phone, summary)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_click', { location: 'contact_confirmation' })} className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald px-6 py-3 font-bold text-black"><img src="/assets/aistudio/image_0135b7b0.png" alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded object-cover" /> Continue on WhatsApp</a>
       </div>
     );
   }
@@ -99,7 +102,7 @@ export const ContactSection: React.FC<Props> = ({ initialService, isOpenModal, o
           <h2 className="font-display text-4xl font-bold uppercase leading-[0.98] tracking-tight sm:text-5xl lg:text-6xl">{settings.ctaTitle || "Let's build something great together."}</h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">{settings.ctaSubtitle}</p>
           <div className="mt-10 grid max-w-md gap-3">
-            <a href={waLink(settings.whatsapp || settings.phone)} target="_blank" rel="noopener noreferrer" className={btn}><span className="flex items-center gap-3"><img src="/assets/aistudio/image_0135b7b0.png" alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded object-cover" /> WhatsApp us</span><span className="font-mono text-sm text-muted">{settings.whatsapp || settings.phone}</span></a>
+            <a href={waLink(settings.whatsapp || settings.phone)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_click', { location: 'contact_section' })} className={btn}><span className="flex items-center gap-3"><img src="/assets/aistudio/image_0135b7b0.png" alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded object-cover" /> WhatsApp us</span><span className="font-mono text-sm text-muted">{settings.whatsapp || settings.phone}</span></a>
             <a href={`mailto:${settings.email}?subject=${encodeURIComponent('New project enquiry')}`} className={btn}><span className="flex items-center gap-3"><Mail size={20} className="text-brand" /> Email us</span><span className="truncate font-mono text-sm text-muted">{settings.email}</span></a>
             <a href={`tel:${settings.phone}`} className={btn}><span className="flex items-center gap-3"><Phone size={20} className="text-amber" /> Call us</span><span className="font-mono text-sm text-muted">{settings.phone}</span></a>
           </div>
