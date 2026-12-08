@@ -29,7 +29,7 @@ export const hasStorage = Boolean(firebaseConfig.storageBucket);
 export const storage = hasStorage ? getStorage(app) : null;
 export const DEFAULT_GA_ID = measurementId || 'GTM-KBF4MKTB';
 export const DEFAULT_ADSENSE_CLIENT = (env.VITE_GOOGLE_ADSENSE_CLIENT || 'ca-pub-3204524571084424').trim();
-export const DEFAULT_ADSENSE_SLOT = (env.VITE_GOOGLE_ADSENSE_SLOT || '').trim();
+export const DEFAULT_ADSENSE_SLOT = (env.VITE_GOOGLE_ADSENSE_SLOT || '4218952073').trim();
 export const DEFAULT_IMA_AD_TAG_URL = (env.VITE_GOOGLE_IMA_AD_TAG_URL || '').trim();
 
 /** Comma-separated admin emails (UI hint only; Firestore rules are the real gate). */

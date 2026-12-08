@@ -27,7 +27,8 @@ const AdSenseUnit: React.FC<{ client: string; slot: string }> = ({ client, slot 
   useEffect(() => {
     initGoogleAdSense(client);
     const el = insRef.current;
-    if (!el || el.getAttribute('data-adsbygoogle-status')) return;
+    if (!el || el.dataset.adPushed === 'true' || el.getAttribute('data-adsbygoogle-status')) return;
+    el.dataset.adPushed = 'true';
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {

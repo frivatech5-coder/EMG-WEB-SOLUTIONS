@@ -34,7 +34,7 @@ const GROUPS: Record<'content' | 'settings', { title: string; fields: Spec[] }[]
       title: 'Google Ads',
       fields: [
         { key: 'googleAdsenseClient', label: 'AdSense Publisher ID', hint: 'Optional override (e.g. ca-pub-XXXXXXXXXXXXXXXX). Currently defaults to ca-pub-3204524571084424.' },
-        { key: 'googleAdsenseSlot', label: 'AdSense Display Slot ID', hint: 'Optional: numeric Ad Unit Slot ID shown on the Watch Ads page.' },
+        { key: 'googleAdsenseSlot', label: 'AdSense Display Slot ID', hint: 'Optional override (numeric Ad Unit Slot ID). Currently defaults to 4218952073.' },
         { key: 'googleImaAdTagUrl', label: 'Google Video Ad Tag URL (IMA / VAST)', kind: 'url', hint: 'Optional: https:// Google Ad Manager / IMA VAST tag URL for video ads on Watch Ads.' },
       ],
     },
