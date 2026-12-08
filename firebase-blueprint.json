@@ -74,6 +74,21 @@
           "description": "Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)",
           "maxLength": 40
         },
+        "googleAdsenseClient": {
+          "type": "string",
+          "description": "Google AdSense Publisher ID (e.g. ca-pub-XXXXXXXXXXXXXXXX)",
+          "maxLength": 40
+        },
+        "googleAdsenseSlot": {
+          "type": "string",
+          "description": "Google AdSense Display Ad Unit Slot ID",
+          "maxLength": 30
+        },
+        "googleImaAdTagUrl": {
+          "type": "string",
+          "description": "Google IMA / Ad Manager VAST Ad Tag URL for Watch Ads video player",
+          "maxLength": 1000
+        },
         "updatedAt": {
           "type": "string",
           "description": "Last update timestamp"

@@ -3,6 +3,7 @@ import { ArrowUp } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { NAV_LINKS, socialLinks } from '../data/links';
 import { waLink } from '../lib/format';
+import { trackEvent } from '../lib/analytics';
 import { navigate } from '../lib/router';
 
 export const Footer: React.FC = () => {
@@ -32,6 +33,17 @@ export const Footer: React.FC = () => {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <a href="/privacy" onClick={go('/privacy')} className="hover:text-white">Privacy Policy</a>
             <a href="/terms" onClick={go('/terms')} className="hover:text-white">Terms &amp; Conditions</a>
+            <a
+              href="/ads"
+              onClick={(e) => {
+                e.preventDefault();
+                trackEvent('watch_ads_click', { location: 'footer' });
+                navigate('/ads');
+              }}
+              className="hover:text-white"
+            >
+              Watch Ads
+            </a>
             <button onClick={() => setIsAdminOpen(true)} className="hover:text-white">Admin</button>
             <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-white transition-colors hover:bg-white hover:text-black" aria-label="Back to top">Back to top <ArrowUp size={16} /></button>
           </div>

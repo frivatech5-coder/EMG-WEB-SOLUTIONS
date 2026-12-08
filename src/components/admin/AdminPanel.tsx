@@ -8,6 +8,12 @@ import { Field, Spinner, Toggle, btnDanger, btnGhost, btnPrimary, ConfirmDialog,
 import { ServicesManager, PortfolioManager, ReviewsManager, InquiriesManager } from './Managers';
 import { toast } from '../../lib/toast';
 import { isValidMeasurementId, normalizeMeasurementId } from '../../lib/analytics';
+import {
+  isValidAdsenseClient,
+  isValidAdsenseSlot,
+  normalizeAdsenseClient,
+  normalizeAdsenseSlot,
+} from '../../lib/googleAds';
 
 type Spec = { key: keyof SiteSettings; label: string; kind?: 'text' | 'area' | 'toggle' | 'url'; hint?: string };
 const GROUPS: Record<'content' | 'settings', { title: string; fields: Spec[] }[]> = {
@@ -24,6 +30,14 @@ const GROUPS: Record<'content' | 'settings', { title: string; fields: Spec[] }[]
     { title: 'Social links', fields: [{ key: 'instagram', label: 'Instagram URL', kind: 'url' }, { key: 'facebook', label: 'Facebook URL', kind: 'url' }, { key: 'linkedin', label: 'LinkedIn URL', kind: 'url' }, { key: 'x', label: 'X (Twitter) URL', kind: 'url' }, { key: 'tiktok', label: 'TikTok URL', kind: 'url' }] },
     { title: 'SEO', fields: [{ key: 'seoTitle', label: 'Page title', hint: 'Aim for under 60 characters.' }, { key: 'seoDescription', label: 'Meta description', kind: 'area', hint: 'Aim for 150-160 characters.' }] },
     { title: 'Google Analytics', fields: [{ key: 'googleAnalyticsId', label: 'Google Analytics / Tag ID', hint: 'Optional override (e.g. G-XXXXXXXXXX or GTM-XXXXXXXX). Currently defaults to GTM-KBF4MKTB.' }] },
+    {
+      title: 'Google Ads',
+      fields: [
+        { key: 'googleAdsenseClient', label: 'AdSense Publisher ID', hint: 'Optional override (e.g. ca-pub-XXXXXXXXXXXXXXXX). Currently defaults to ca-pub-3204524571084424.' },
+        { key: 'googleAdsenseSlot', label: 'AdSense Display Slot ID', hint: 'Optional: numeric Ad Unit Slot ID shown on the Watch Ads page.' },
+        { key: 'googleImaAdTagUrl', label: 'Google Video Ad Tag URL (IMA / VAST)', kind: 'url', hint: 'Optional: https:// Google Ad Manager / IMA VAST tag URL for video ads on Watch Ads.' },
+      ],
+    },
   ],
 };
 
@@ -63,6 +77,33 @@ const SettingsForm: React.FC<{ which: 'content' | 'settings' }> = ({ which }) =>
         return;
       }
       patch.googleAnalyticsId = normalized;
+    }
+    if ('googleAdsenseClient' in patch) {
+      const normalized = normalizeAdsenseClient(String(patch.googleAdsenseClient ?? ''));
+      if (normalized && !isValidAdsenseClient(normalized)) {
+        toast('error', 'AdSense Publisher ID must look like ca-pub-XXXXXXXXXXXXXXXX.');
+        setSaveStatus('error');
+        return;
+      }
+      patch.googleAdsenseClient = normalized;
+    }
+    if ('googleAdsenseSlot' in patch) {
+      const normalized = normalizeAdsenseSlot(String(patch.googleAdsenseSlot ?? ''));
+      if (normalized && !isValidAdsenseSlot(normalized)) {
+        toast('error', 'AdSense Slot ID must be numeric (6-20 digits).');
+        setSaveStatus('error');
+        return;
+      }
+      patch.googleAdsenseSlot = normalized;
+    }
+    if ('googleImaAdTagUrl' in patch) {
+      const trimmed = String(patch.googleImaAdTagUrl ?? '').trim();
+      if (trimmed && !/^https:\/\//i.test(trimmed)) {
+        toast('error', 'Google Video Ad Tag URL must start with https://');
+        setSaveStatus('error');
+        return;
+      }
+      patch.googleImaAdTagUrl = trimmed;
     }
 
     setSaveStatus('saving');

@@ -90,6 +90,9 @@ export interface SiteSettings {
   seoTitle: string;
   seoDescription: string;
   googleAnalyticsId?: string;
+  googleAdsenseClient?: string;
+  googleAdsenseSlot?: string;
+  googleImaAdTagUrl?: string;
   /** Names of collections an administrator has already managed (stops default content re-appearing). */
   initializedCollections?: string[];
 }

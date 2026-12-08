@@ -15,10 +15,12 @@ import { AnnouncementBar } from './components/AnnouncementBar';
 import { WhatsAppFab } from './components/WhatsAppFab';
 import { Toaster } from './components/Toaster';
 import { PrivacyPage, TermsPage, ProjectsPage, NotFoundPage } from './pages/Pages';
+import { WatchAdsPage } from './pages/WatchAdsPage';
 import { usePath } from './lib/router';
 import { socialLinks } from './data/links';
-import { DEFAULT_GA_ID } from './firebase';
+import { DEFAULT_ADSENSE_CLIENT, DEFAULT_GA_ID } from './firebase';
 import { initAnalytics, normalizeMeasurementId, trackEvent, trackPageView } from './lib/analytics';
+import { initGoogleAdSense } from './lib/googleAds';
 
 const AdminPanel = lazy(() => import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 
@@ -59,6 +61,7 @@ function MainApp() {
   const lastTrackedRef = useRef<{ path: string; gaId: string } | null>(null);
 
   const gaId = normalizeMeasurementId(settings.googleAnalyticsId) || normalizeMeasurementId(DEFAULT_GA_ID);
+  const adsenseClient = (settings.googleAdsenseClient || DEFAULT_ADSENSE_CLIENT || '').trim();
 
   useEffect(() => {
     const activeId = initAnalytics(gaId);
@@ -67,6 +70,10 @@ function MainApp() {
     lastTrackedRef.current = { path, gaId: activeId };
     trackPageView(path, document.title);
   }, [path, gaId]);
+
+  useEffect(() => {
+    if (adsenseClient) initGoogleAdSense(adsenseClient);
+  }, [adsenseClient]);
 
   const openContact = (service?: string) => {
     if (service) {
@@ -102,6 +109,10 @@ function MainApp() {
       ) : path === '/projects' ? (
         <div id="main" className="flex-1">
           <ProjectsPage onStartProject={() => openContact()} />
+        </div>
+      ) : path === '/ads' ? (
+        <div id="main" className="flex-1">
+          <WatchAdsPage />
         </div>
       ) : path === '/privacy' ? (
         <div id="main" className="flex-1">
